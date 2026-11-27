@@ -1,7 +1,7 @@
 # Utilidades de seguridad — manejo de claves (bcrypt) y tokens de sesion (JWT)
 # pip install passlib[bcrypt] python-jose[cryptography]
 
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 from uuid import uuid4
 import os
 from passlib.context import CryptContext
@@ -37,15 +37,26 @@ def verificar_clave(clave_plana: str, clave_hasheada: str) -> bool:
 
 # ── Token JWT ─────────────────────────────────────────────────────────────────
 
-def crear_token(datos: dict, minutos: int = MINUTOS_EXPIRACION_TOKEN) -> str:
-    """Crea un token JWT firmado. `minutos` permite tokens de vida corta (ej. recuperación de clave)."""
+def crear_token(
+    datos: dict,
+    minutos: int = MINUTOS_EXPIRACION_TOKEN
+) -> str:
+    """Crea un token JWT firmado con una duración determinada."""
+
     datos_token = datos.copy()
-    expira = datetime.utcnow() + timedelta(minutes=minutos)
-    # "jti" hace único a cada token: sin él, dos tokens creados en el mismo segundo para el
-    # mismo usuario serían idénticos, y al cerrar sesión e iniciar de nuevo enseguida el
-    # token nuevo coincidiría con el recién invalidado (lista negra).
-    datos_token.update({"exp": expira, "jti": uuid4().hex})
-    return jwt.encode(datos_token, CLAVE_SECRETA, algorithm=ALGORITMO)
+
+    expira = datetime.now(timezone.utc) + timedelta(minutes=minutos)
+
+    datos_token.update({
+        "exp": expira,
+        "jti": uuid4().hex
+    })
+
+    return jwt.encode(
+        datos_token,
+        CLAVE_SECRETA,
+        algorithm=ALGORITMO
+    )
 
 
 def leer_token(token: str) -> dict | None:
