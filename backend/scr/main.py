@@ -135,6 +135,32 @@ ALLOWED_ORIGINS.extend([
 ])
 ALLOWED_ORIGINS = list(dict.fromkeys(ALLOWED_ORIGINS))
 
+# Middleware de registro
+class LoggingMiddleware(BaseHTTPMiddleware):
+    async def dispatch(self, request: Request, call_next):
+        inicio = time.time()
+        respuesta = await call_next(request)
+        duracion = time.time() - inicio
+
+        mensaje = (
+            f"[{respuesta.status_code}] "
+            f"{request.method} {request.url.path} "
+            f"— {duracion:.3f}s"
+        )
+
+        if respuesta.status_code >= 500:
+            logger.error(mensaje)
+        elif respuesta.status_code >= 400:
+            logger.warning(mensaje)
+        else:
+            logger.info(mensaje)
+
+        return respuesta
+
+
+app.add_middleware(LoggingMiddleware)
+
+# CORS: registrar al final de la cadena
 app.add_middleware(
     CORSMiddleware,
     allow_origins=ALLOWED_ORIGINS,
@@ -143,26 +169,6 @@ app.add_middleware(
     allow_headers=["*"],
     allow_credentials=True,
 )
-
-# ── Middleware de logging ─────────────────────────────────────────────────────
-
-class LoggingMiddleware(BaseHTTPMiddleware):
-    async def dispatch(self, request: Request, call_next):
-        inicio    = time.time()
-        response  = await call_next(request)
-        duracion  = time.time() - inicio
-
-        mensaje = f"[{response.status_code}] {request.method} {request.url.path} — {duracion:.3f}s"
-        if response.status_code >= 500:
-            logger.error(mensaje)
-        elif response.status_code >= 400:
-            logger.warning(mensaje)
-        else:
-            logger.info(mensaje)
-
-        return response
-
-app.add_middleware(LoggingMiddleware)
 
 # ── Manejador global de errores no controlados ────────────────────────────────
 
