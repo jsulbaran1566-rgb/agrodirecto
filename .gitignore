@@ -49,3 +49,9 @@ Thumbs.db
 .idea/
 *.swp
 *.swo
+
+# Reportes de cobertura
+**/coverage/
+**/coverage.xml
+**/.coverage
+**/htmlcov/
