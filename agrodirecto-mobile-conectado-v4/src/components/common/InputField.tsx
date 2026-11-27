@@ -1,3 +1,4 @@
+
 import React, { useState, ReactNode } from 'react';
 import {
   View,
@@ -32,13 +33,16 @@ export default function InputField({
 
   return (
     <View style={[styles.container, containerStyle]}>
-      {label && <Text style={styles.label}>{label}</Text>}
+      {!!label && (
+        <Text style={styles.label}>{label}</Text>
+      )}
+
       <View
         style={[
           styles.inputContainer,
           isFocused && styles.inputFocused,
           !!error && styles.inputError,
-          props.multiline && styles.inputMultiline,
+          !!props.multiline && styles.inputMultiline,
         ]}
       >
         <TextInput
@@ -48,7 +52,8 @@ export default function InputField({
           onBlur={() => setIsFocused(false)}
           {...props}
         />
-        {rightIcon && (
+
+        {!!rightIcon && (
           <TouchableOpacity
             style={styles.rightIcon}
             onPress={onRightIconPress}
@@ -59,8 +64,14 @@ export default function InputField({
           </TouchableOpacity>
         )}
       </View>
-      {error && <Text style={styles.errorText}>{error}</Text>}
-      {!error && helperText && <Text style={styles.helperText}>{helperText}</Text>}
+
+      {!!error && (
+        <Text style={styles.errorText}>{error}</Text>
+      )}
+
+      {!error && !!helperText && (
+        <Text style={styles.helperText}>{helperText}</Text>
+      )}
     </View>
   );
 }
