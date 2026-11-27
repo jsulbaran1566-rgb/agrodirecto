@@ -12,6 +12,37 @@ jobs:
         with:
           fetch-depth: 0
 
+      # Configuracion de Python
+      - name: Configurar Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Instalar dependencias backend
+        working-directory: backend
+        run: pip install -r requirements.txt pytest pytest-cov
+
+      - name: Pruebas y cobertura backend
+        working-directory: backend
+        run: |
+          pytest --cov=scr --cov-report=xml:coverage.xml --cov-report=term
+
+      # Configuracion de Node.js
+      - name: Configurar Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+
+      - name: Instalar dependencias frontend
+        working-directory: frontend
+        run: npm ci
+
+      - name: Pruebas y cobertura frontend
+        working-directory: frontend
+        run: |
+          npm test -- --coverage --coverage.reporter=lcov --coverage.reporter=text
+
+      # Analisis de SonarQube
       - name: SonarCloud Scan
         uses: SonarSource/sonarqube-scan-action@v5
         env:
