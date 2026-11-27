@@ -1,4 +1,3 @@
-
 fastapi==0.115.12
 uvicorn[standard]==0.34.0
 sqlalchemy==2.0.40
@@ -11,5 +10,5 @@ alembic==1.15.2
 python-dotenv==1.1.0
 httpx==0.28.1
 email-validator
-pytest
 pytest-cov
+pytest

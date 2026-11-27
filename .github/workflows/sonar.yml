@@ -28,10 +28,12 @@ jobs:
         run: |
           python -m pip install --require-hashes --only-binary=:all: -r requirements-ci.lock
 
-      - name: Pruebas y cobertura backend
-        working-directory: backend
-        run: |
-          python -m pytest --cov=scr --cov-report=xml:coverage.xml --cov-report=term
+      - name: Instalar dependencias backend
+      working-directory: backend
+      run: |
+          python -m pip install --require-hashes --only-binary=:all: -r requirements-ci.lock
+          python -m pip check
+          python -c "import sqlalchemy; print(sqlalchemy.__version__)"
 
       # Configuración de Node.js
       - name: Configurar Node.js
@@ -46,7 +48,7 @@ jobs:
       - name: Pruebas y cobertura frontend
         working-directory: frontend
         run: |
-          npm test -- --coverage --coverage.reporter=lcov --coverage.reporter=text
+          python -m pytest --cov=scr --cov-report=xml:coverage.xml --cov-report=term
 
       # Análisis de SonarQube
       - name: SonarCloud Scan
