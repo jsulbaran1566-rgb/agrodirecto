@@ -24,7 +24,7 @@ jobs:
 
       - name: Instalar dependencias backend
         working-directory: backend
-        run: pip install -r requirements.txt pytest pytest-cov
+        run: pip install --only-binary=:all: -r requirements.txt pytest pytest-cov
 
       - name: Pruebas y cobertura backend
         working-directory: backend
