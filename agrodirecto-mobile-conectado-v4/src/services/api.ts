@@ -15,6 +15,7 @@
 // ============================================================
 
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import * as Crypto from 'expo-crypto';
 import { getApiUrl } from './config';
 
 export const TOKEN_KEY = '@agrodirecto_token';
@@ -279,6 +280,21 @@ function adaptarEvento(e: any): any {
 // RESOLUCIÓN DE IDs (el backend exige `id` en usuarios/roles/proveedores)
 // ============================================================
 
+/** Genera un ID aleatorio seguro, conservando el rango original sin sesgo. */
+function generarIdSeguro(): number {
+  const rango = 1800000000;
+  const limite = Math.floor(4294967296 / rango) * rango;
+  const valores = new Uint32Array(1);
+  let valor: number;
+
+  do {
+    Crypto.getRandomValues(valores);
+    valor = valores[0]!;
+  } while (valor >= limite);
+
+  return 100000000 + (valor % rango);
+}
+
 async function siguienteId(ruta: string): Promise<number> {
   const lista = await peticion<any[]>(ruta);
   const maximo = (Array.isArray(lista) ? lista : []).reduce(
@@ -429,7 +445,7 @@ export async function registrarUsuario(usuario: any): Promise<any> {
     idBase = null;
   }
   for (let intento = 0; ; intento++) {
-    const id = idBase !== null ? idBase + intento : 100000000 + Math.floor(Math.random() * 1800000000);
+    const id = idBase !== null ? idBase + intento : generarIdSeguro();
     try {
       creado = await crear(id);
       break;
