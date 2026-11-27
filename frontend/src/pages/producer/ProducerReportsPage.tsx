@@ -123,7 +123,9 @@ export default function ProducerReportsPage() {
           reservasPorMes[clave] = (reservasPorMes[clave] || 0) + 1;
         });
 
-        const clavesOrdenadas = Object.keys(ingresoPorMes).sort();
+        const clavesOrdenadas = Object.keys(ingresoPorMes).sort(
+          (a, b) => a.localeCompare(b, "es-CO")
+        );
         const ultimosSeisMeses = clavesOrdenadas.slice(-6);
         const itemsMes = ultimosSeisMeses.map((clave) => ({
           etiqueta: etiquetaMes(clave),
