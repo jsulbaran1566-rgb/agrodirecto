@@ -1,9 +1,11 @@
+
 #!/usr/bin/env bash
 set -euo pipefail
 
+cd "$(dirname "$0")"
+
 echo "==> Instalando dependencias"
-python -m pip install --upgrade pip
-pip install --only-binary :all: -r requirements.txt
+python -m pip install --require-hashes --only-binary=:all: -r requirements-ci.lock
 
 echo "==> Creando tablas, catálogos y administrador inicial (si fue configurado)"
 python deploy_init.py

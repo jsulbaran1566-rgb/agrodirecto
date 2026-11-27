@@ -1,3 +1,4 @@
+
 name: Auditoria SonarQube
 
 on: [push, pull_request]
@@ -25,12 +26,12 @@ jobs:
       - name: Instalar dependencias backend
         working-directory: backend
         run: |
-          python -m pip install --require-hashes --only-binary=:all: -r requirements.txt
+          python -m pip install --require-hashes --only-binary=:all: -r requirements-ci.lock
 
       - name: Pruebas y cobertura backend
         working-directory: backend
         run: |
-          pytest --cov=scr --cov-report=xml:cobertura.xml --cov-report=term
+          python -m pytest --cov=scr --cov-report=xml:coverage.xml --cov-report=term
 
       # Configuración de Node.js
       - name: Configurar Node.js
